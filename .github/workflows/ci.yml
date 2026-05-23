@@ -1,0 +1,78 @@
+name: Expense Tracker CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  selenium-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      # 3. Install backend dependencies & start backend
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm install
+
+      - name: Start backend server
+        run: |
+          cd backend
+          npm start &
+        env:
+          PORT: 8000
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+
+      # 4. Install frontend dependencies & build
+      - name: Install frontend dependencies
+        run: |
+          cd frontend/expensetracker-app
+          npm install
+
+      - name: Start frontend dev server
+        run: |
+          cd frontend/expensetracker-app
+          npm run dev &
+
+      # 5. Wait for servers to be ready
+      - name: Wait for servers
+        run: sleep 10
+
+      # 6. Setup Chrome (already installed on ubuntu-latest)
+      - name: Setup ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+
+      # 7. Install Selenium test dependencies
+      - name: Install test dependencies
+        run: |
+          cd tests
+          npm install
+
+      # 8. Run all Selenium tests (headless)
+      - name: Run Login Tests
+        run: |
+          cd tests
+          node login.test.js
+
+      - name: Run Signup Tests
+        run: |
+          cd tests
+          node signup.test.js
+
+      - name: Run Dashboard Tests
+        run: |
+          cd tests
+          node dashboard.test.js
