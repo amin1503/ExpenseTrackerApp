@@ -1,0 +1,14 @@
+{
+  "name": "expensetracker-tests",
+  "version": "1.0.0",
+  "description": "Selenium test suite for Expense Tracker",
+  "scripts": {
+    "test:login": "node login.test.js",
+    "test:signup": "node signup.test.js",
+    "test:dashboard": "node dashboard.test.js",
+    "test:all": "node login.test.js && node signup.test.js && node dashboard.test.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.44.0"
+  }
+}
